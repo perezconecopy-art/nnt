@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti, Nathaly.</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #05050a;
+  --gold: #d4a847;
+  --gold-soft: rgba(212,168,71,0.1);
+  --gold-line: rgba(212,168,71,0.22);
+  --white: #ede8e0;
+  --muted: rgba(237,232,224,0.48);
+  --mono: 'DM Mono', monospace;
+  --serif: 'Playfair Display', serif;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--serif);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CURSOR */
+#cur { position:fixed;width:6px;height:6px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999; }
+#cur-ring { position:fixed;width:30px;height:30px;border:1px solid var(--gold-line);border-radius:50%;pointer-events:none;z-index:9998; }
+
+/* PROGRESS */
+#prog { position:fixed;top:0;left:0;height:1px;background:linear-gradient(90deg,#7a1515,var(--gold));z-index:200; }
+
+/* GRAIN */
+body::after {
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:500;opacity:.4;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size:256px;
+}
+
+canvas#stars { position:fixed;inset:0;z-index:0;pointer-events:none; }
+
+section {
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  padding:100px 28px;
+  overflow:hidden;
+}
+
+.div {
+  position:relative;z-index:1;width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-line),transparent);
+}
+
+/* ── HERO ── */
+#hero { text-align:center; }
+
+.hero-tag {
+  font-family:var(--mono);font-size:10px;letter-spacing:.4em;
+  color:var(--gold);text-transform:uppercase;
+  opacity:0;animation:up .9s .2s forwards;
+}
+.hero-name {
+  font-size:clamp(72px,17vw,190px);
+  font-weight:700;font-style:italic;
+  line-height:.88;letter-spacing:-3px;
+  opacity:0;animation:up 1.1s .55s forwards;
+  background:linear-gradient(150deg,var(--white) 20%,var(--gold) 55%,#7a4010 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub {
+  margin-top:28px;
+  font-size:clamp(15px,2.2vw,19px);
+  color:var(--muted);font-style:italic;line-height:1.75;
+  max-width:460px;
+  opacity:0;animation:up .9s 1s forwards;
+}
+.hero-sub strong { color:var(--white);font-style:normal; }
+
+.scroll-cue {
+  position:absolute;bottom:44px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  opacity:0;animation:fadeIn .8s 2.1s forwards;
+}
+.scroll-cue span { font-family:var(--mono);font-size:9px;letter-spacing:.35em;color:var(--gold); }
+.sc-line { width:1px;height:50px;background:linear-gradient(to bottom,var(--gold),transparent);animation:pulse 2.2s infinite; }
+
+/* ── ANIVERSARIO ── */
+#aniv {
+  background:radial-gradient(ellipse 60% 50% at 50% 55%, rgba(212,168,71,0.06) 0%, transparent 70%);
+}
+.big-num {
+  font-family:var(--mono);font-size:clamp(64px,16vw,150px);
+  color:var(--gold);line-height:1;
+  opacity:0;transform:scale(.92);
+  transition:all 1s cubic-bezier(.16,1,.3,1);
+}
+.big-num.v { opacity:1;transform:scale(1); }
+.big-lbl {
+  font-family:var(--mono);font-size:11px;letter-spacing:.35em;
+  color:var(--muted);text-transform:uppercase;margin-top:10px;
+  opacity:0;transition:opacity .9s .3s;
+}
+.big-lbl.v { opacity:1; }
+.aniv-p {
+  margin-top:48px;font-size:clamp(17px,2.6vw,23px);
+  font-style:italic;color:var(--muted);text-align:center;
+  max-width:560px;line-height:1.75;
+  opacity:0;transform:translateY(18px);
+  transition:all .9s .5s cubic-bezier(.16,1,.3,1);
+}
+.aniv-p.v { opacity:1;transform:translateY(0); }
+.aniv-p strong { color:var(--white);font-style:normal; }
+
+/* ── VERDAD ── */
+#verdad {
+  background:radial-gradient(ellipse 65% 55% at 28% 50%, rgba(160,30,30,0.1) 0%, transparent 65%);
+}
+.sec-tag {
+  font-family:var(--mono);font-size:10px;letter-spacing:.4em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:48px;
+  opacity:0;transition:opacity .8s;
+  align-self:flex-start;max-width:700px;width:100%;
+}
+.sec-tag.v { opacity:1; }
+.talk-block {
+  max-width:700px;width:100%;
+  display:flex;flex-direction:column;gap:36px;
+}
+.talk-p {
+  font-size:clamp(17px,2.7vw,23px);
+  font-style:italic;line-height:1.75;
+  color:var(--muted);
+  opacity:0;transform:translateY(16px);
+  transition:all .8s cubic-bezier(.16,1,.3,1);
+  padding-left:24px;
+  border-left:2px solid transparent;
+}
+.talk-p.v { opacity:1;transform:translateY(0);border-left-color:var(--gold-line); }
+.talk-p strong { color:var(--white);font-style:normal; }
+.talk-p.accent { border-left-color:rgba(180,40,40,.5); }
+.talk-p.accent.v { border-left-color:rgba(180,40,40,.5); }
+
+/* ── DISTANCIA ── */
+#dist {
+  background:radial-gradient(ellipse 70% 60% at 50% 50%, rgba(212,168,71,0.04) 0%, transparent 68%);
+}
+.cities-row {
+  display:flex;width:100%;max-width:720px;
+  justify-content:space-between;align-items:center;
+  opacity:0;transform:translateY(18px);
+  transition:all .9s cubic-bezier(.16,1,.3,1);
+}
+.cities-row.v { opacity:1;transform:translateY(0); }
+.city { text-align:center; }
+.city-tag { font-family:var(--mono);font-size:10px;letter-spacing:.4em;color:var(--gold);text-transform:uppercase;margin-bottom:8px; }
+.city-name { font-size:clamp(26px,5vw,50px);font-style:italic;font-weight:400; }
+.road {
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:0 20px;gap:6px;
+}
+.road-line { width:100%;height:1px;background:linear-gradient(90deg,var(--gold-line),var(--gold),var(--gold-line));position:relative; }
+.road-dot {
+  width:9px;height:9px;border-radius:50%;background:var(--gold);
+  position:absolute;top:-4px;
+  box-shadow:0 0 10px var(--gold);
+  animation:ride 4s ease-in-out infinite;
+}
+@keyframes ride { 0%,100%{left:0} 50%{left:calc(100% - 9px)} }
+.road-km { font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--muted); }
+
+.dist-text {
+  margin-top:52px;max-width:640px;width:100%;
+  display:flex;flex-direction:column;gap:28px;
+}
+.dist-p {
+  font-size:clamp(16px,2.5vw,21px);font-style:italic;
+  color:var(--muted);line-height:1.75;
+  opacity:0;transform:translateY(14px);
+  transition:all .8s cubic-bezier(.16,1,.3,1);
+}
+.dist-p.v { opacity:1;transform:translateY(0); }
+.dist-p strong { color:var(--white);font-style:normal; }
+
+/* ── NADIE ENTIENDE ── */
+#nadie {
+  background:radial-gradient(ellipse 60% 60% at 65% 45%, rgba(212,168,71,0.05) 0%, transparent 65%);
+}
+.nadie-inner {
+  max-width:660px;width:100%;
+  display:flex;flex-direction:column;gap:32px;
+}
+.nadie-p {
+  font-size:clamp(17px,2.8vw,24px);font-style:italic;
+  color:var(--muted);line-height:1.75;
+  opacity:0;transform:translateX(-16px);
+  transition:all .85s cubic-bezier(.16,1,.3,1);
+}
+.nadie-p.v { opacity:1;transform:translateX(0); }
+.nadie-p strong { color:var(--white);font-style:normal; }
+.nadie-p.big {
+  font-size:clamp(22px,4vw,36px);color:var(--white);
+  font-weight:700;border-left:3px solid var(--gold);padding-left:24px;
+}
+
+/* ── PROMESAS ── */
+#promesas {
+  background:radial-gradient(ellipse 55% 55% at 50% 60%, rgba(160,30,30,0.08) 0%, transparent 65%);
+}
+.prom-list {
+  max-width:660px;width:100%;
+  display:flex;flex-direction:column;gap:0;
+}
+.prom-item {
+  display:flex;gap:28px;padding:32px 0;
+  border-bottom:1px solid rgba(237,232,224,0.06);
+  opacity:0;transform:translateY(14px);
+  transition:all .8s cubic-bezier(.16,1,.3,1);
+  align-items:flex-start;
+}
+.prom-item.v { opacity:1;transform:translateY(0); }
+.prom-n { font-family:var(--mono);font-size:10px;color:var(--gold);min-width:24px;margin-top:6px; }
+.prom-body {}
+.prom-t { font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:10px; }
+.prom-d { font-size:clamp(15px,2.3vw,19px);font-style:italic;color:var(--muted);line-height:1.7; }
+.prom-d strong { color:var(--white);font-style:normal; }
+
+/* ── FINAL ── */
+#final {
+  text-align:center;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 50%, rgba(160,30,30,0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 40% at 50% 85%, rgba(212,168,71,0.05) 0%, transparent 60%);
+}
+.final-big {
+  font-size:clamp(28px,6.5vw,72px);font-weight:700;font-style:italic;
+  line-height:1.2;letter-spacing:-.5px;max-width:820px;
+  opacity:0;transform:translateY(26px);
+  transition:all 1.2s .2s cubic-bezier(.16,1,.3,1);
+}
+.final-big.v { opacity:1;transform:translateY(0); }
+.final-big .g { color:var(--gold); }
+.final-sub {
+  margin-top:44px;font-size:clamp(15px,2.2vw,20px);
+  font-style:italic;color:var(--muted);max-width:540px;line-height:1.8;
+  opacity:0;transform:translateY(14px);
+  transition:all .9s .9s cubic-bezier(.16,1,.3,1);
+}
+.final-sub.v { opacity:1;transform:translateY(0); }
+.final-sub strong { color:var(--white);font-style:normal; }
+.final-firma {
+  margin-top:72px;font-family:var(--mono);font-size:11px;
+  letter-spacing:.3em;color:rgba(237,232,224,0.25);
+  opacity:0;transition:opacity 1s 1.5s;
+}
+.final-firma.v { opacity:1; }
+
+/* KEYFRAMES */
+@keyframes up { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+@media(max-width:580px){
+  .cities-row { flex-direction:column;gap:20px; }
+  .road { display:none; }
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<div id="prog"></div>
+<canvas id="stars"></canvas>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-tag">Un mes más · Deishler & Nathaly</p>
+  <h1 class="hero-name">Nathaly</h1>
+  <p class="hero-sub">
+    No aria normalmente esto.<br>
+    Pero contigo <strong>quiero hacerlo</strong>.
+  </p>
+  <div class="scroll-cue">
+    <span>Baja</span>
+    <div class="sc-line"></div>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- ANIVERSARIO -->
+<section id="aniv">
+  <div class="big-num">+1</div>
+  <p class="big-lbl">Un mes más juntos</p>
+  <p class="aniv-p">
+    Con todo lo que pasó este mes... <strong>seguimos aquí</strong>.<br>
+    Eso no es poca cosa.<br>
+    Eso dice algo de los dos.
+  </p>
+</section>
+
+<div class="div"></div>
+
+<!-- VERDAD -->
+<section id="verdad">
+  <p class="sec-tag">Lo que necesito decirte</p>
+  <div class="talk-block">
+
+    <p class="talk-p">
+      Sé que estás dudando. Y no te voy a decir que no tienes razón de dudar,
+      porque sí me equivoqué. <strong>Fallé en cómo manejé lo que sentía.</strong>
+      En no decirte las cosas a tiempo. En cerrarme cuando más me necesitabas.
+    </p>
+
+    <p class="talk-p accent" style="transition-delay:.12s">
+      Pero lo que no hice, y lo digo en serio, <strong>es engañarte</strong>.
+      No existe alguien más. No existe ni la intención.
+      Porque cuando alguien te importa de verdad, no hay espacio para eso.
+    </p>
+
+    <p class="talk-p" style="transition-delay:.24s">
+      Y me duele que dudes porque sé lo que siento.
+      Pero también entiendo que <strong>las palabras solas no alcanzan</strong>.
+      Por eso esto.
+    </p>
+
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- DISTANCIA -->
+<section id="dist">
+  <div class="cities-row">
+    <div class="city">
+      <p class="city-tag">Él</p>
+      <h2 class="city-name">Trujillo</h2>
+    </div>
+    <div class="road">
+      <div class="road-line">
+        <div class="road-dot"></div>
+      </div>
+      <p class="road-km">~ 560 km</p>
+    </div>
+    <div class="city">
+      <p class="city-tag">Ella</p>
+      <h2 class="city-name">Lima</h2>
+    </div>
+  </div>
+
+  <div class="dist-text">
+    <p class="dist-p">
+      La distancia es incómoda. Claro que sí.<br>
+      Pero fíjate — si esto fuera solo una ilusión,
+      <strong>hace tiempo me hubiera ido</strong>. No me fui.
+    </p>
+    <p class="dist-p" style="transition-delay:.15s">
+      El amor real no necesita cercanía para existir.
+      Existe de todas formas. <strong>Y el mío existe, Nathaly.</strong>
+    </p>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- NADIE ENTIENDE -->
+<section id="nadie">
+  <div class="nadie-inner">
+
+    <p class="nadie-p">
+      Hay algo que la gente de afuera nunca va a entender de nosotros.
+      Y está bien. <strong>No tiene por qué entenderlo.</strong>
+    </p>
+
+    <p class="nadie-p big" style="transition-delay:.15s">
+      Lo nuestro no es normal.<br>
+      Y eso no es un defecto.
+    </p>
+
+    <p class="nadie-p" style="transition-delay:.3s">
+      Nadie ha vivido lo que nosotros vivimos.
+      Nadie sabe cómo se siente hablar contigo a esa hora de la noche,
+      o pelearnos y aun así ninguno querer soltarse del todo.
+      Eso <strong>no lo puede juzgar alguien que no lo vivió</strong>.
+    </p>
+
+    <p class="nadie-p" style="transition-delay:.45s">
+      Solo nosotros sabemos lo que hay aquí.
+      Y si hay algo que tengo claro es que
+      <strong>lo que siento por ti no lo voy a encontrar en ningún otro lado</strong>.
+    </p>
+
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- PROMESAS -->
+<section id="promesas">
+  <p class="sec-tag v" style="margin-bottom:48px;align-self:center;">Lo que me comprometo a hacer</p>
+  <div class="prom-list">
+
+    <div class="prom-item">
+      <span class="prom-n">01</span>
+      <div class="prom-body">
+        <p class="prom-t">Estar presente de verdad</p>
+        <p class="prom-d">No desaparecer cuando algo se pone difícil. Eso fue un error mío y <strong>voy a trabajar en eso</strong>.</p>
+      </div>
+    </div>
+
+    <div class="prom-item" style="transition-delay:.13s">
+      <span class="prom-n">02</span>
+      <div class="prom-body">
+        <p class="prom-t">Decirte las cosas antes de que escalen</p>
+        <p class="prom-d">En vez de guardarme lo que pienso hasta que revienta. <strong>Eso nos hace daño a los dos.</strong></p>
+      </div>
+    </div>
+
+    <div class="prom-item" style="transition-delay:.26s">
+      <span class="prom-n">03</span>
+      <div class="prom-body">
+        <p class="prom-t">Cumplir lo que dijimos</p>
+        <p class="prom-d">Esas cosas que hablamos cuando nadie más escuchaba. <strong>No se me olvidan. Y no son solo palabras.</strong></p>
+      </div>
+    </div>
+
+    <div class="prom-item" style="transition-delay:.39s">
+      <span class="prom-n">04</span>
+      <div class="prom-body">
+        <p class="prom-t">Que nunca dudes de lo que siento</p>
+        <p class="prom-d">Ese es mi mayor compromiso contigo. <strong>Que lo veas, que lo sientas, que no tengas que preguntártelo.</strong></p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- FINAL -->
+<section id="final">
+  <h2 class="final-big">
+    Quiero luchar por esto.<br>
+    Pero lo que más quiero<br>
+    es que <span class="g">tú también lo quieras</span>.
+  </h2>
+  <p class="final-sub">
+    No te pido que te quedes porque me vas a extrañar.<br>
+    Te pido que te quedes porque <strong>esto vale la pena</strong>.<br>
+    Porque lo nuestro, aunque nadie lo entienda,<br>
+    es real. <strong>Y yo sé que tú también lo sabes.</strong>
+  </p>
+  <p class="final-firma">— Deishler · Desde Trujillo · Un mes más</p>
+</section>
+
+<script>
+/* CURSOR */
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function loop(){
+  cur.style.transform=`translate(${mx-3}px,${my-3}px)`;
+  rx+=(mx-rx)*.11;ry+=(my-ry)*.11;
+  ring.style.transform=`translate(${rx-15}px,${ry-15}px)`;
+  requestAnimationFrame(loop);
+})();
+
+/* PROGRESS */
+const prog=document.getElementById('prog');
+window.addEventListener('scroll',()=>{
+  prog.style.width=(scrollY/(document.body.scrollHeight-innerHeight)*100)+'%';
+});
+
+/* STARS */
+const cv=document.getElementById('stars'),ct=cv.getContext('2d');
+let W,H;
+const pts=[];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+resize();window.addEventListener('resize',resize);
+for(let i=0;i<110;i++) pts.push({
+  x:Math.random()*3000,y:Math.random()*2000,
+  vx:(Math.random()-.5)*.1,vy:-(Math.random()*.16+.02),
+  r:Math.random()*.85+.1,
+  a:Math.random()*.5+.05,
+  gold:Math.random()>.68
+});
+(function draw(){
+  ct.clearRect(0,0,W,H);
+  const sy=scrollY*.06;
+  pts.forEach(p=>{
+    ct.beginPath();
+    ct.arc((p.x+sy*.25)%W,(p.y+sy*.8)%H,p.r,0,Math.PI*2);
+    ct.fillStyle=p.gold?`rgba(212,168,71,${p.a})`:`rgba(237,232,224,${p.a*.35})`;
+    ct.fill();
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.y<-4){p.y=H+4;p.x=Math.random()*W;}
+    if(p.x<0||p.x>W)p.vx*=-1;
+  });
+  requestAnimationFrame(draw);
+})();
+
+/* REVEAL */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('v'); });
+},{threshold:.1});
+
+document.querySelectorAll(
+  '.big-num,.big-lbl,.aniv-p,.talk-p,.cities-row,.dist-p,.nadie-p,.prom-item,.final-big,.final-sub,.final-firma,.sec-tag'
+).forEach(el=>obs.observe(el));
+</script>
+    <audio controls>
+        <source src="Reik - Creo en Ti.mp3" type="audio/mpeg">
+    </audio>
+</body>
+</html>
